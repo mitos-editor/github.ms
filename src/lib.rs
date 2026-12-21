@@ -1,9 +1,29 @@
 mod status;
 
+use std::num::NonZeroU32;
+
 use mitos_plugin::{PickerAction, PickerContext, PickerItem, Plugin, Result};
 use serde::Deserialize;
 
 use status::{CHECK_COUNTS, Status};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Settings {
+    repository: Option<String>,
+    limit: Option<NonZeroU32>,
+}
+
+impl Settings {
+    fn list_options(&self, args: &[String]) -> Vec<String> {
+        let limit = self.limit.map_or(50, NonZeroU32::get);
+        let mut options = vec![format!("--limit={limit}")];
+        if let Some(repo) = args.first().or(self.repository.as_ref()) {
+            options.push(format!("--repo={repo}"));
+        }
+        options
+    }
+}
 
 fn setup(editor: &mut Plugin) {
     let issues = editor.picker(
@@ -41,7 +61,9 @@ fn search(
 ) -> Result<Vec<PickerItem>> {
     let query = query.trim();
     let search = format!("--search={query}");
-    let mut argv = vec!["gh", kind, "list", "--limit=50"];
+    let options = ctx.settings::<Settings>()?.list_options(args);
+    let mut argv = vec!["gh", kind, "list"];
+    argv.extend(options.iter().map(String::as_str));
     if kind == "pr" {
         argv.extend([
             "--json=number,title,state,url,isDraft,statusCheckRollup,reviewDecision",
@@ -50,10 +72,6 @@ fn search(
         ]);
     } else {
         argv.push("--json=number,title,state,url");
-    }
-    let repo = args.first().map(|name| format!("--repo={name}"));
-    if let Some(repo) = &repo {
-        argv.push(repo);
     }
     if !query.is_empty() {
         argv.extend(["--state=all", &search]);
@@ -92,6 +110,38 @@ impl GitHubItem {
             id: self.url,
             label: format!("#{} {title}", self.number),
             details: self.status.details(&self.state),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_to_fifty_results_in_the_current_repository() {
+        let settings: Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(settings.list_options(&[]), ["--limit=50"]);
+    }
+
+    #[test]
+    fn explicit_repository_overrides_the_configured_default() {
+        let settings: Settings =
+            serde_json::from_str(r#"{"repository":"mitos-editor/mitos","limit":25}"#).unwrap();
+        assert_eq!(
+            settings.list_options(&[]),
+            ["--limit=25", "--repo=mitos-editor/mitos"]
+        );
+        assert_eq!(
+            settings.list_options(&["owner/other".into()]),
+            ["--limit=25", "--repo=owner/other"]
+        );
+    }
+
+    #[test]
+    fn limit_must_be_a_positive_integer() {
+        for value in ["0", "-1", "2.5"] {
+            assert!(serde_json::from_str::<Settings>(&format!(r#"{{"limit":{value}}}"#)).is_err());
         }
     }
 }
