@@ -9,15 +9,11 @@ This version requires the experimental Mitos plugin API 0.2. Check
 `ms --health --summary` before installing. The v0.1.0 release uses the
 older API.
 
-Download the `plugin` artifact from a successful [CI run](https://github.com/mitos-editor/github.ms/actions/workflows/ci.yml)
-for this revision. Unzip it and run this command in the directory
-containing `github.tar.gz`.
-
-```sh
-ms --install-plugin github.tar.gz
+```fish
+ms --install-plugin mitos-editor/github.ms
 ```
 
-If Mitos is open, run `:plugin-reload github`. Repeat the installation to update.
+If Mitos is open, run `:plugin-reload github`. Use `ms --update-plugin github` to update.
 
 ## Browse issues and pull requests
 
