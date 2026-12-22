@@ -5,16 +5,17 @@ Install the [GitHub CLI](https://cli.github.com/) and sign in with
 
 ## Install
 
-Plugin support in [Mitos](https://mitos.computer/) is experimental.
-If your build supports GitHub installs, run
+This version requires the experimental Mitos plugin API 0.2. Check
+`ms --health --summary` before installing. The v0.1.0 release uses the
+older API.
+
+Download the `plugin` artifact from a successful [CI run](https://github.com/mitos-editor/github.ms/actions/workflows/ci.yml)
+for this revision. Unzip it and run this command in the directory
+containing `github.tar.gz`.
 
 ```sh
-ms --install-plugin mitos-editor/github.ms
+ms --install-plugin github.tar.gz
 ```
-
-On builds that only accept local archives, download
-[`github.tar.gz`](https://github.com/mitos-editor/github.ms/releases/latest/download/github.tar.gz)
-and run `ms --install-plugin github.tar.gz` in the download directory.
 
 If Mitos is open, run `:plugin-reload github`. Repeat the installation to update.
 
@@ -60,6 +61,5 @@ picker.
 
 Install [rustup](https://rustup.rs/) and run `cargo test --locked` in this
 checkout. The toolchain file selects Rust and the WebAssembly target.
-Trust the checkout in Mitos and run `:plugin-dev .` to load your changes
-for this session. On builds that require an explicit name, use
-`:plugin-dev . github`.
+After reviewing the code, trust the checkout with `:workspace-trust`.
+Run `:plugin-dev .` from its root in Mitos to try your changes for this session.
