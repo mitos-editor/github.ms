@@ -1,3 +1,6 @@
+mod commands;
+mod pull_request;
+mod references;
 mod status;
 
 use std::num::NonZeroU32;
@@ -26,6 +29,9 @@ impl Settings {
 }
 
 fn setup(editor: &mut Plugin) {
+    references::register(editor);
+    commands::register(editor);
+    pull_request::register(editor);
     let repositories = editor.completer("repositories", |ctx, _| {
         let default = ctx.settings::<Settings>()?.repository;
         let last = ctx.storage().workspace().get::<String>("last-repository")?;
@@ -91,6 +97,8 @@ fn search(ctx: &PickerContext, kind: &str, args: &[String], query: &str) -> Resu
     }
     let records: Vec<GitHubItem> = serde_json::from_str(&output.stdout)
         .map_err(|error| format!("reading GitHub results: {error}"))?;
+    // A missing session cache must not prevent the picker from opening.
+    let _ = references::remember(ctx, &records);
     Ok(Page::new(records.into_iter().map(GitHubItem::into_row)))
 }
 
