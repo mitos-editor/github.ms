@@ -36,6 +36,22 @@ available. The check summary includes optional checks.
 Run `:workspace-trust` if Mitos asks for permission to run external commands.
 Only trust projects you have reviewed.
 
+## Configure the pickers
+
+By default, both pickers ask GitHub for up to 50 results from the current
+repository. To change either setting, add it to your Mitos `config.toml`
+and run `:config-reload`.
+
+```toml
+[plugins.github.config]
+repository = "mitos-editor/mitos"
+limit = 25
+```
+
+Use a positive integer for `limit`. A repository on the command line,
+such as `:github.issues neovim/neovim`, overrides `repository` for that
+picker.
+
 ## Develop
 
 Install [rustup](https://rustup.rs/) and run `cargo test --locked` in this
