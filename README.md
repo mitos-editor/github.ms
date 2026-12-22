@@ -26,6 +26,10 @@ Open a saved file in a GitHub repository you trust.
 - `:github.pull-requests` opens the pull request picker.
 
 Both commands accept a repository, for example `:github.issues neovim/neovim`.
+Completion suggests the last repository you entered in this workspace and
+your configured default. The picker shows the author and a short preview.
+Press Alt-a to show the URL without opening the browser.
+
 The picker starts with up to 50 open items. Type to search open and closed
 items on GitHub. Try `label:bug` or `is:closed`. Press Enter to open the
 selected item in your browser.
