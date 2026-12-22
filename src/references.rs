@@ -1,7 +1,5 @@
 use super::{GitHubItem, Settings};
-use mitos_plugin::{
-    DocumentLink, Event, PickerContext, Plugin, ProviderContext, Result, TextObject,
-};
+use mitos_plugin::{DocumentLink, PickerContext, Plugin, ProviderContext, Result, TextObject};
 use std::collections::BTreeMap;
 use std::ops::Range;
 
@@ -160,26 +158,17 @@ pub(super) fn remember(ctx: &PickerContext, records: &[GitHubItem]) -> Result<()
 }
 
 pub(super) fn register(editor: &mut Plugin) {
-    // Providers only read cached values. Resolve short references locally
-    // when a Markdown document opens, without running a process on hover.
-    editor
-        .on(Event::DocumentOpen, |ctx, _| {
-            if ctx.settings::<Settings>()?.repository.is_some() {
-                return Ok(());
-            }
-            let root = ctx.workspace_root()?;
-            let repo = ctx
-                .process()
-                .and_then(|p| {
-                    p.run(&["git", "-C", &root, "remote", "get-url", "origin"])
-                        .ok()
-                })
-                .filter(|output| output.exit_code == Some(0))
-                .and_then(|output| github_origin(&output.stdout).map(str::to_owned));
-            ctx.storage().session().set("origin", &(root, repo))
-        })
-        .name("repository")
-        .language("markdown");
+    editor.on_workspace_open("repository", |ctx| {
+        let root = ctx.workspace_root()?;
+        let repo = ctx
+            .process()
+            .run(&["git", "-C", &root, "remote", "get-url", "origin"])
+            .ok()
+            .filter(|output| output.exit_code == Some(0))
+            .and_then(|output| github_origin(&output.stdout).map(str::to_owned));
+        ctx.storage().session().set("origin", &(root, repo))?;
+        ctx.refresh_providers()
+    });
 
     editor.document_links("markdown", |ctx| {
         Ok(document_refs(ctx)?

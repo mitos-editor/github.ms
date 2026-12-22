@@ -69,6 +69,9 @@ fn suggestions(default: Option<String>, last: Option<String>) -> Vec<String> {
 mitos_plugin::export!(setup);
 
 fn search(ctx: &PickerContext, kind: &str, args: &[String], query: &str) -> Result<Page> {
+    if !ctx.process().executable_exists("gh")? {
+        return Err("Install the GitHub CLI and sign in with gh auth login".into());
+    }
     let query = query.trim();
     let search = format!("--search={query}");
     let options = ctx.settings::<Settings>()?.list_options(args);
@@ -134,7 +137,7 @@ impl GitHubItem {
         let mut row = PickerItem::new(&self.url, format!("#{} {title}", self.number))
             .column(author)
             .preview(body)
-            .action("Show URL", PickerAction::Message(self.url));
+            .action("Copy URL", PickerAction::Copy(self.url));
         row.details = self.status.details(&self.state);
         row
     }
@@ -167,7 +170,7 @@ mod tests {
         assert_eq!(row.label, "#123 Multi line");
         assert_eq!(row.cells, [""]);
         assert_eq!(row.preview.as_deref(), Some("Hello\nworld"));
-        assert_eq!(row.actions[0].0, "Show URL");
+        assert_eq!(row.actions[0].0, "Copy URL");
         assert!(!row.details.is_empty());
     }
 

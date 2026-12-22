@@ -3,17 +3,17 @@
 Install Git and the [GitHub CLI](https://cli.github.com/) and sign in with
 `gh auth login`. Make sure `gh` is on your `PATH`.
 
-## Install
+## Try the preview
 
-This version requires the experimental Mitos plugin API 0.2. Check
-`ms --health --summary` before installing. The v0.1.0 release uses the
-older API.
+Use [Mitos with the experimental 0.3 API](https://github.com/mitos-editor/mitos/pull/1519).
+Check `ms --health --summary` before installing. Download the `plugin` artifact
+from this branch’s CI run, unzip it and run
 
 ```fish
-ms --install-plugin mitos-editor/github.ms
+ms --install-plugin github.tar.gz
 ```
 
-If Mitos is open, run `:plugin-reload github`. Use `ms --update-plugin github` to update.
+The public release still works with API 0.2.
 
 ## Browse issues and pull requests
 
@@ -23,9 +23,10 @@ asks for permission to run external commands.
 - `:github.issues` and `:github.pull-requests` list open items. Add a
   repository to browse another project, e.g. `:github.issues neovim/neovim`.
 - Type a search like `label:bug` or `is:closed` to include closed items.
-  Press Enter to open the result or Alt-a to show its URL.
+  Press Enter to open the result or Alt-a to copy its URL.
 - `:github.checks` shows checks for the current branch's pull request,
   with failures first. Press Enter to open a check on GitHub.
+  Add `"plugins"` to your status line to see the last check summary.
 - `:github.review` previews the first comment in each unresolved thread.
   Press Enter to jump to the line if you have the PR commit checked out
   and the file is unchanged. Otherwise the thread opens on GitHub.
@@ -37,9 +38,8 @@ Both `:github.checks` and `:github.review` accept a PR number, e.g.
 ## Follow references in Markdown
 
 Place the cursor on `mitos-editor/mitos#1371` or `#1371`. Short references
-use the configured repository or the workspace's GitHub origin, read when
-you open a Markdown file in a trusted workspace. On the first file, you
-may need to edit or reopen it before `gf` sees the origin. A full reference
+use the configured repository or the GitHub origin of the trusted workspace.
+Mitos refreshes links as soon as the repository is known. A full reference
 works immediately.
 
 | Keys | Action |
@@ -55,7 +55,7 @@ Hovering never contacts GitHub.
 
 - `:github.permalink` links the main selection to the current commit.
   Commit any changes to the file first. Press Enter to open the link or
-  Alt-a to show the URL.
+  Alt-a to copy the URL.
 - `:github.create-issue` uses the selected text as the issue body.
   Enter a title and check the destination before confirming. Press Esc
   to cancel. Multiple selections are separated by a blank line.
