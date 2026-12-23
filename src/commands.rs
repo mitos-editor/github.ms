@@ -172,7 +172,7 @@ fn permalink(ctx: &CommandContext) -> Result {
         [(
             PickerItem::new("link", url)
                 .preview(url)
-                .action("Show URL", PickerAction::Message(url.into())),
+                .action("Copy URL", PickerAction::Copy(url.into())),
             PickerAction::OpenUrl(url.into()),
         )],
     )

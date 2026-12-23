@@ -53,6 +53,16 @@ fn checks(ctx: &CommandContext, args: &Args) -> Result {
     // gh also returns JSON for failing (1) and pending (8) checks.
     let mut checks: Vec<Check> =
         serde_json::from_str(&out.stdout).map_err(|_| error(&out.stderr))?;
+    let passed = checks.iter().filter(|check| check.bucket == "pass").count();
+    let failed = checks.iter().filter(|check| check.bucket == "fail").count();
+    ctx.set_statusline(&if checks.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "PR checks {passed}/{} passed, {failed} failed",
+            checks.len()
+        )
+    })?;
     if checks.is_empty() {
         return ctx.ui().message("No checks reported");
     }
@@ -85,7 +95,7 @@ fn checks(ctx: &CommandContext, args: &Args) -> Result {
             .filter(|s| s.starts_with("https://") && s.len() <= 500)
         {
             Some(url) => {
-                row = row.action("Show URL", PickerAction::Message(url.clone()));
+                row = row.action("Copy URL", PickerAction::Copy(url.clone()));
                 PickerAction::OpenUrl(url)
             }
             None => PickerAction::Message(format!("{label} · {} {details}", check.state)),
