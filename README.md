@@ -5,13 +5,14 @@ Install Git and the [GitHub CLI](https://cli.github.com/) and sign in with
 
 ## Install
 
-Check that `ms --health --summary` shows plugin API 0.3, then run
+Check that `ms --health --summary` shows plugin API 0.4, then run
 
 ```fish
 ms --install-plugin mitos-editor/github.ms
 ```
 
-If you still use API 0.2, pin [v0.2.0](https://github.com/mitos-editor/github.ms/releases/tag/v0.2.0) in your [Mitos config](https://github.com/mitos-editor/mitos/blob/main/book/src/plugins.md#keep-your-plugin-list-in-configtoml).
+For older editors, pin a release in your [Mitos config](https://github.com/mitos-editor/mitos/blob/main/book/src/plugins.md#keep-your-plugin-list-in-configtoml).
+Use [v0.3.0](https://github.com/mitos-editor/github.ms/releases/tag/v0.3.0) for API 0.3 and [v0.2.0](https://github.com/mitos-editor/github.ms/releases/tag/v0.2.0) for API 0.2.
 
 ## Browse issues and pull requests
 
