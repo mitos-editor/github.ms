@@ -5,7 +5,10 @@ mod status;
 
 use std::num::NonZeroU32;
 
-use mitos_plugin::{Arg, Page, PickerAction, PickerContext, PickerItem, Plugin, Result};
+use mitos_plugin::{
+    Arg, Page, PickerAction, PickerContext, PickerItem, PickerOptions, PickerSelection, Plugin,
+    Preview, Result,
+};
 use serde::Deserialize;
 
 use status::{CHECK_COUNTS, Status};
@@ -44,17 +47,20 @@ fn setup(editor: &mut Plugin) {
         let picker = editor
             .picker(
                 name,
-                move |ctx, args, query| search(ctx, kind, args, query),
+                move |ctx, args, query| search(ctx, kind, args, query.text),
                 open_in_browser,
             )
-            .columns(["author"])
-            .preview();
+            .columns(["author"]);
         editor
             .command(name, &format!("Browse {title}"), move |ctx, args| {
                 if let Some(repo) = args.get("repository") {
                     ctx.storage().workspace().set("last-repository", repo)?;
                 }
-                ctx.ui().open_picker(&picker, title, args.positionals())
+                ctx.ui().open_picker(
+                    &picker,
+                    PickerOptions::new(title).preview(Preview::Syntax("markdown".into())),
+                    args.positionals(),
+                )
             })
             .optional(Arg::new("repository").complete(&repositories));
     }
@@ -105,8 +111,8 @@ fn search(ctx: &PickerContext, kind: &str, args: &[String], query: &str) -> Resu
     Ok(Page::new(records.into_iter().map(GitHubItem::into_row)))
 }
 
-fn open_in_browser(_: &PickerContext, _: &[String], url: &str) -> Result<Option<PickerAction>> {
-    Ok(Some(PickerAction::OpenUrl(url.to_owned())))
+fn open_in_browser(_: &PickerContext, row: &PickerSelection) -> Result<Option<PickerAction>> {
+    Ok(Some(PickerAction::OpenUrl(row.id.clone())))
 }
 
 #[derive(Deserialize)]

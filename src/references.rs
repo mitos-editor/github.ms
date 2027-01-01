@@ -170,19 +170,20 @@ pub(super) fn register(editor: &mut Plugin) {
         ctx.refresh_providers()
     });
 
-    editor.document_links("markdown", |ctx| {
+    let mut markdown = editor.language("markdown");
+    markdown.document_links(|ctx| {
         Ok(document_refs(ctx)?
             .into_iter()
             .filter_map(|r| Some(DocumentLink::new(r.span.clone(), r.url()?)))
             .collect())
     });
-    editor.text_object("markdown", 'i', |ctx| {
+    markdown.text_object('i', |ctx| {
         Ok(document_refs(ctx)?
             .into_iter()
             .map(|r| TextObject::new(r.digits, r.span))
             .collect())
     });
-    editor.hover("markdown", |ctx, pos| {
+    markdown.hover(|ctx, pos| {
         let at = ctx.document().offset(pos)?;
         let Some(r) = document_refs(ctx)?
             .into_iter()

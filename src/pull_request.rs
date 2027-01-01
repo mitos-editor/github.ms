@@ -188,7 +188,7 @@ fn review(ctx: &CommandContext, args: &Args) -> Result {
         .enumerate()
         .map(|(i, t)| t.choice(i, checkout.as_ref()));
     ctx.ui().pick(
-        &format!("Unresolved comments on #{num}", num = pr.number),
+        format!("Unresolved comments on #{num}", num = pr.number),
         choices,
     )
 }

@@ -60,8 +60,7 @@ pub(super) fn register(editor: &mut Plugin) {
                 ctx.ui().confirm(&label, submit, &data)
             },
         )
-        .optional("title")
-        .prompt("Issue title")
+        .prompt("title", "Issue title")
         .requires_selection()
         .code_action("Create a GitHub issue from selection");
 }
